@@ -223,20 +223,20 @@ PostgreSQL, потому что поддерживает частичные ун
 
 | Метод и путь | Кто | Что делает | Коды ответа |
 |---|---|---|---|
-| POST /api/auth/register| Гость | | |
-| POST /api/auth/login| Гость | | |
-| POST /api/auth/logout| Любой вошедший| | | 
-| GET /api/trainings| Все| | |
-| GET /api/trainings/{id}| Все| | |
-| POST /api/trainings/{id}/bookings| Клиент| | |
-| DELETE /api/bookings/{id}| Клиент (свою), администратор (любую)| | |
-| GET /api/me/bookings| Клиент| | |
-| GET /api/trainings/{id}/bookings| Тренер занятия, администратор| | |
-| PATCH /api/bookings/{id}| Тренер занятия, администратор| | |
-| POST /api/trainings| Администратор| | |
-| POST /api/trainings/{id}/publish| Администратор| | |
-| POST /api/trainings/{id}/cancel| Администратор| | |
-| GET /api/workout-types, GET /api/halls| Все, Администратор| | |
+| POST /api/auth/register| Гость | Регистрирует клиента | 201; 409; 422 |
+| POST /api/auth/login| Гость | Вход, устанавливает cookie сессии | 200; 401 |
+| POST /api/auth/logout| Любой вошедший| Завершает сессию | 204 | 
+| GET /api/trainings| Все| 	Расписание с фильтрами from, to, type_id; в ответе число свободных мест | 200; 422 |
+| GET /api/trainings/{id}| Все| Одно занятие | 200; 404 |
+| POST /api/trainings/{id}/bookings| Клиент| Записывает на занятие (BR-1, 2, 3, 5) | 201; 401; 404; 409 |
+| DELETE /api/bookings/{id}| Клиент (свою), администратор (любую)| Отменяет запись (BR-4) | 204; 401; 403; 404; 409 |
+| GET /api/me/bookings| Клиент| Мои записи | 200; 401 |
+| GET /api/trainings/{id}/bookings| Тренер занятия, администратор| Список группы (BR-8) | 200; 401; 403; 404 |
+| PATCH /api/bookings/{id}| Тренер занятия, администратор| Отмечает посещение | 200; 403; 404; 422 |
+| POST /api/trainings| Администратор| Создаёт занятие в статусе черновик | 201; 403; 409; 422 |
+| POST /api/trainings/{id}/publish| Администратор| Публикует занятие | 200; 403; 404; 409 |
+| POST /api/trainings/{id}/cancel| Администратор| Отменяет занятие и все его записи (BR-10) | 200; 403; 404; 409 |
+| GET /api/workout-types, GET /api/halls| Все, Администратор| Справочники видов тренировок и залов | 200; 401 |
 
 ## 10. Окружения и развёртывание
 | Окружение | Где | Данные | Особенности |
