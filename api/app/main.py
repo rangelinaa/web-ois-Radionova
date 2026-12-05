@@ -9,7 +9,7 @@ TAGS = [
 ]
 
 app = FastAPI(
-    title="ФитЗапись API",
+    title="Запись на групповые тренировки в спортзале",
     description="API записи на групповые тренировки в спортзале. Бизнес-правила BR-1…BR-10 — в tz.md.",
     version="0.2.0",
     openapi_tags=TAGS,
