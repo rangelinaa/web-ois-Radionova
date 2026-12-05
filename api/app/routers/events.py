@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from app import storage
 from app.schemas import ErrorResponse, EventCreate, EventPage, EventRead, EventUpdate
 
-router = APIRouter(prefix="/api/events", tags=["Мероприятия"])
+router = APIRouter(prefix="/api/events", tags=["Занятия"])
 
 NOT_FOUND = {404: {"model": ErrorResponse, "description": "Мероприятие не найдено"}}
 CONFLICT = {409: {"model": ErrorResponse, "description": "Нарушено бизнес-правило (BR-1, BR-6)"}}
