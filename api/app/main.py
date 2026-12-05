@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI(
-    title="ФитЗапись API",
+        title="Запись на групповые тренировки в спортзале",
     description="API записи на групповые тренировки в спортзале",
     version="0.1.0"
 )
