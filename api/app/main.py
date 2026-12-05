@@ -1,20 +1,29 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from app.routers import catalog, events, system
+from app.errors import ApiError
+from app.routers import catalog, system, trainings
 
 TAGS = [
-    {"name": "Мероприятия", "description": "Афиша: создание, просмотр, изменение и удаление."},
-    {"name": "Справочники", "description": "Клубы и аудитории."},
+    {"name": "Занятия", "description": "Расписание: создание, просмотр, изменение, публикация и отмена занятий."},
+    {"name": "Справочники", "description": "Виды тренировок и залы."},
     {"name": "Служебное", "description": "Проверка, что сервис жив."},
 ]
 
 app = FastAPI(
-    title="WEB-ОИС API",
-    description="API студенческой афиши мероприятий. Бизнес-правила BR-1…BR-10 — в docs/tz.md.",
+    title="ФитЗапись API",
+    description="API записи на групповые тренировки в спортзале.",
     version="0.2.0",
     openapi_tags=TAGS,
 )
 
+
+@app.exception_handler(ApiError)
+async def api_error_handler(request: Request, exc: ApiError):
+    """Ошибки бизнес-правил отвечают в формате ТЗ: {"detail": "...", "code": "..."}."""
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail, "code": exc.code})
+
+
 app.include_router(system.router)
 app.include_router(catalog.router)
-app.include_router(events.router)
+app.include_router(trainings.router)
