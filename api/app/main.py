@@ -1,54 +1,54 @@
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI(
-    title="WEB-ОИС API",
-    description="API записи на тренировки в спортзал с ограничением мест в группе",
+    title="ФитЗапись API",
+    description="API записи на групповые тренировки в спортзале",
     version="0.1.0"
 )
 
-EVENTS = [
-    {"id": 1, "title": "Открытое занятие по йоге", "club": "Йога", "room": "Зал для йоги"},
-    {"id": 2, "title": "Комплекс упражнений для начинающих на здоровую осанку", "club": "Здоровая спина", "room": "Малый зал"}
+TRAININGS = [
+    {"id": 1, "workout_type": "Йога", "hall": "Зал для йоги"},
+    {"id": 2, "workout_type": "Здоровая спина", "hall": "Малый зал"}
 ]
 
-CLUBS = [
-    {"id": 1, "name": "Здоровая спина"},
-    {"id": 2, "name": "Йога"},
-    {"id": 3, "name": "Пилатес"}
+WORKOUT_TYPES = [
+    {"id": 1, "title": "Здоровая спина"},
+    {"id": 2, "title": "Йога"},
+    {"id": 3, "title": "Пилатес"}
 ]
 
-ROOMS = [
-    {"id": 1, "name": "Малый зал", "building": "Корпус А", "capacity": 15},
-    {"id": 2, "name": "Большой зал", "building": "Корпус А", "capacity": 30},
-    {"id": 3, "name": "Зал для йоги", "building": "Корпус Б", "capacity": 12}
+HALLS = [
+    {"id": 1, "name": "Малый зал", "capacity": 15},
+    {"id": 2, "name": "Большой зал", "capacity": 30},
+    {"id": 3, "name": "Зал для йоги", "capacity": 12}
 ]
 
 @app.get("/api/health")
 def health():
-    return { "status": "ok" }
+    return {"status": "ok"}
 
-@app.get("/api/events")
-def list_events():
-    return EVENTS
+@app.get("/api/trainings")
+def list_trainings():
+    return TRAININGS
 
-@app.get("/api/events/{event_id}")
-def get_event(event_id: int):
-    for event in EVENTS:
-        if event["id"] == event_id:
-            return event
-    raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+@app.get("/api/trainings/{training_id}")
+def get_training(training_id: int):
+    for training in TRAININGS:
+        if training["id"] == training_id:
+            return training
+    raise HTTPException(status_code=404, detail="Занятие не найдено")
 
-@app.get("/api/clubs")
-def list_clubs():
-    return CLUBS
+@app.get("/api/workout-types")
+def list_workout_types():
+    return WORKOUT_TYPES
 
-@app.get("/api/clubs/{club_id}")
-def get_club(club_id: int):
-    for club in CLUBS:
-        if club["id"] == club_id:
-            return club
-    raise HTTPException(status_code=404, detail="Клуб не найден")
+@app.get("/api/workout-types/{workout_type_id}")
+def get_workout_type(workout_type_id: int):
+    for workout_type in WORKOUT_TYPES:
+        if workout_type["id"] == workout_type_id:
+            return workout_type
+    raise HTTPException(status_code=404, detail="Вид тренировки не найден")
 
-@app.get("/api/rooms")
-def list_rooms():
-    return ROOMS
+@app.get("/api/halls")
+def list_halls():
+    return HALLS
