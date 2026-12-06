@@ -3,76 +3,88 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 
 from app.db import SessionLocal
-from app.models import Club, Event, Registration, Room, User
+from app.models import Booking, Hall, Training, User, WorkoutType, Tag
 
 TOMSK = timezone(timedelta(hours=7))
 
 
-def nov(day: int, hour: int, minute: int = 0) -> datetime:
-    return datetime(2026, 11, day, hour, minute, tzinfo=TOMSK)
+def dec(day: int, hour: int, minute: int = 0) -> datetime:
+    return datetime(2026, 12, day, hour, minute, tzinfo=TOMSK)
 
 
 def main() -> None:
     with SessionLocal() as session:
         if session.scalar(select(User.id).limit(1)) is not None:
-            print("В базе уже есть данные — ничего не загружаю. Начать с нуля: make db-reset")
+            print("В базе уже есть данные.")
             return
 
-        admin = User(email="admin@web-ois.local", full_name="Администратор Системы", password_hash="-", role="admin")
-        irina = User(email="it.club@web-ois.local", full_name="Ирина Котова", password_hash="-", role="organizer")
-        gleb = User(email="chess@web-ois.local", full_name="Глеб Ферзев", password_hash="-", role="organizer")
-        anna = User(email="anna@web-ois.local", full_name="Анна Смирнова", password_hash="-")
-        boris = User(email="boris@web-ois.local", full_name="Борис Ковалёв", password_hash="-")
-        vera = User(email="vera@web-ois.local", full_name="Вера Лебедева", password_hash="-")
-        denis = User(email="denis@web-ois.local", full_name="Денис Орлов", password_hash="-")
-        session.add_all([admin, irina, gleb, anna, boris, vera, denis])
+        admin = User(email="admin@zapis.local", full_name="Администратор Системы", password_hash="-", role="admin")
+        irina = User(email="irina@zapis.local", full_name="Ирина Котова", password_hash="-", role="trainer")
+        gleb = User(email="gleb@zapis.local", full_name="Глеб Ферзев", password_hash="-", role="trainer")
+        maria = User(email="maria@zapis.local", full_name="Мария Орлова", password_hash="-", role="trainer")
+        anna = User(email="anna@zapis.local", full_name="Анна Смирнова", password_hash="-")
+        boris = User(email="boris@zapis.local", full_name="Борис Ковалёв", password_hash="-")
+        vera = User(email="vera@zapis.local", full_name="Вера Лебедева", password_hash="-")
+        denis = User(email="denis@zapis.local", full_name="Денис Орлов", password_hash="-")
+        session.add_all([admin, irina, gleb, maria, anna, boris, vera, denis])
 
-        it_club = Club(name="IT-клуб", slug="it-club", description="Лекции и мастер-классы по разработке", organizers=[irina])
-        chess = Club(name="Шахматный клуб", slug="chess", description="Турниры и разборы партий", organizers=[gleb])
-        cinema = Club(name="Киноклуб", slug="cinema", description="Показы и обсуждения", organizers=[irina])
-        session.add_all([it_club, chess, cinema])
+        back = WorkoutType(title="Здоровая спина", description="Укрепление мышц спины и исправление осанки", level="any")
+        yoga = WorkoutType(title="Йога", description="Мягкая практика для гибкости и расслабления", level="beginner")
+        pilates = WorkoutType(title="Пилатес", description="Упражнения для мышц кора и осанки", level="any")
+        session.add_all([back, yoga, pilates])
 
-        r214 = Room(name="Ауд. 214", building="Главный корпус", capacity=40)
-        r101 = Room(name="Ауд. 101", building="Главный корпус", capacity=120)
-        cowork = Room(name="Коворкинг", building="Научная библиотека", capacity=25)
-        session.add_all([r214, r101, cowork])
+        small = Hall(name="Малый зал", capacity=15)
+        big = Hall(name="Большой зал", capacity=30)
+        yoga_hall = Hall(name="Зал для йоги", capacity=12)
+        stretch = Hall(name="Зона растяжки", capacity=10)
+        session.add_all([small, big, yoga_hall, stretch])
 
-        yandex = Event(
-            club=it_club, room=r214, author=irina, title="Как устроен поиск Яндекса",
-            description="Лекция выпускника о поисковых системах",
-            starts_at=nov(20, 18), ends_at=nov(20, 20), capacity=40, status="published",
+        yoga_evening = Training(
+            workout_type=yoga, trainer=irina, hall=yoga_hall,
+            starts_at=dec(10, 19), ends_at=dec(10, 20, 15), capacity=12, status="published",
         )
-        tournament = Event(
-            club=chess, room=r101, author=gleb, title="Турнир по шахматам",
-            description="Блиц, контроль 5+3",
-            starts_at=nov(22, 12), ends_at=nov(22, 16), capacity=64, status="published",
+        back_morning = Training(
+            workout_type=back, trainer=gleb, hall=small,
+            starts_at=dec(11, 9), ends_at=dec(11, 10), capacity=15, status="published",
         )
-        git = Event(
-            club=it_club, room=cowork, author=irina, title="Мастер-класс: Git без боли",
-            description="Ветки, слияния и как не потерять работу",
-            starts_at=nov(24, 17), ends_at=nov(24, 19), capacity=2, status="published",
+        yoga_small_group = Training(
+            workout_type=yoga, trainer=irina, hall=yoga_hall,
+            starts_at=dec(12, 19), ends_at=dec(12, 20), capacity=2, status="published",
         )
-        stalker = Event(
-            club=cinema, room=r214, author=irina, title="Кино: «Сталкер»",
-            description="Показ и обсуждение",
-            starts_at=nov(27, 18), ends_at=nov(27, 20, 45), capacity=40, status="pending",
+        pilates_basics = Training(
+            workout_type=pilates, trainer=irina, hall=big,
+            starts_at=dec(13, 18), ends_at=dec(13, 19, 45), capacity=30, status="draft",
         )
-        cancelled = Event(
-            club=chess, room=r214, author=gleb, title="Разбор партий чемпионата",
-            description="Отменено: лектор заболел",
-            starts_at=nov(20, 18, 30), ends_at=nov(20, 19, 30), capacity=30, status="cancelled",
+        back_extra = Training(
+            workout_type=back, trainer=gleb, hall=small,
+            starts_at=dec(11, 9, 30), ends_at=dec(11, 10, 30), capacity=15, status="cancelled",
         )
-        session.add_all([yandex, tournament, git, stalker, cancelled])
+        yoga_past = Training(
+            workout_type=yoga, trainer=irina, hall=yoga_hall,
+            starts_at=dec(1, 19), ends_at=dec(1, 20, 15), capacity=12, status="completed",
+        )
+        session.add_all([yoga_evening, back_morning, yoga_small_group, pilates_basics, back_extra, yoga_past])
 
         session.add_all([
-            Registration(event=yandex, user=anna),
-            Registration(event=yandex, user=boris),
-            Registration(event=tournament, user=boris),
-            Registration(event=git, user=anna),
+            Booking(training=yoga_evening, user=anna),
+            Booking(training=yoga_evening, user=boris),
+            Booking(training=yoga_evening, user=denis),
+            Booking(training=back_morning, user=boris),
+            Booking(training=yoga_small_group, user=anna),
+            Booking(training=yoga_small_group, user=vera, status="cancelled"),
+            Booking(training=yoga_past, user=anna, status="attended"),
+            Booking(training=yoga_past, user=boris),
         ])
 
+        tags = {name: Tag(name=name) for name in ("для начинающих", "утро", "вечер", "спина")}
+        session.add_all(tags.values())
+        yoga_evening.tags = [tags["для начинающих"], tags["вечер"]]
+        back_morning.tags = [tags["утро"], tags["спина"]]
+        yoga_small_group.tags = [tags["вечер"]]
+        pilates_basics.tags = [tags["для начинающих"]]
+        
         session.commit()
-        print("Демо-данные загружены: 7 пользователей, 3 клуба, 3 аудитории, 5 мероприятий, 4 записи")
+        print("Демо-данные загружены: 8 пользователей, 3 вида тренировок, 4 зала, 6 занятий, 8 записей")
 
 
 if __name__ == "__main__":
