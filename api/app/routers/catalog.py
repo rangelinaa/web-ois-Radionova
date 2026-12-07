@@ -1,32 +1,33 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 from sqlalchemy import select
 
 from app.db import SessionDep
-from app.schemas import Club, ErrorResponse, Room
-from app.models import Club as ClubModel
-from app.models import Room as RoomModel
+from app.errors import ApiError
+from app.models import Hall as HallModel
+from app.models import WorkoutType as WorkoutTypeModel
+from app.schemas import ErrorResponse, Hall, WorkoutType
 
 router = APIRouter(prefix="/api", tags=["Справочники"])
 
 
-@router.get("/clubs", response_model=list[Club], summary="Клубы")
-def list_clubs(session: SessionDep):
-    return session.scalars(select(ClubModel)).order_by(ClubModel.name).all()
+@router.get("/workout-types", response_model=list[WorkoutType], summary="Виды тренировок")
+def list_workout_types(session: SessionDep):
+    return session.scalars(select(WorkoutTypeModel).order_by(WorkoutTypeModel.title)).all()
 
 
 @router.get(
-    "/clubs/{club_id}",
-    response_model=Club,
-    responses={404: {"model": ErrorResponse, "description": "Клуб не найден"}},
-    summary="Один клуб",
+    "/workout-types/{workout_type_id}",
+    response_model=WorkoutType,
+    responses={404: {"model": ErrorResponse, "description": "Вид тренировки не найден"}},
+    summary="Один вид тренировки",
 )
-def get_club(club_id: int, session: SessionDep):
-    club = session.get(ClubModel, club_id)
-    if club is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Клуб не найден")
-    return club
+def get_workout_type(workout_type_id: int, session: SessionDep):
+    workout_type = session.get(WorkoutTypeModel, workout_type_id)
+    if workout_type is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Вид тренировки не найден", "not_found")
+    return workout_type
 
 
-@router.get("/rooms", response_model=list[Room], summary="Аудитории")
-def list_rooms(session: SessionDep):
-    return session.scalars(select(RoomModel).order_by(RoomModel.name)).all()
+@router.get("/halls", response_model=list[Hall], summary="Залы")
+def list_halls(session: SessionDep):
+    return session.scalars(select(HallModel).order_by(HallModel.name)).all()

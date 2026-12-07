@@ -10,6 +10,13 @@ services:
     volumes:
       - ./api:/app
     env_file: .env
+    environment:
+      DATABASE_URL: "postgresql+psycopg://webois:webois@db:5432/webois"
+      SQL_ECHO: "1"
+      COOKIE_SECURE: "0"  # без HTTPS на localhost cookie не должна быть только-для-https
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:18
