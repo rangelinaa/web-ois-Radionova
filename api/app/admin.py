@@ -1,11 +1,12 @@
 import logging
+import json
 import os
 from datetime import datetime, timedelta, timezone
 
 from fastapi import FastAPI
-from sqladmin import Admin, ModelView, action
-from sqladmin.audit import LoggingAuditBackend
-from sqladmin.authentication import AuthenticationBackend, get_current_user_id
+from sqladmin import Admin, Flash, ModelView, action
+from sqladmin.audit import AuditEntry, DBAuditBackend
+from sqladmin.authentication import AuthenticationBackend
 from sqlalchemy import func, select
 from starlette.requests import Request
 from starlette.responses import RedirectResponse
@@ -25,11 +26,6 @@ STATUSES = [
     ("completed", "проведено"),
 ]
 ROLES = [("client", "клиент"), ("trainer", "тренер"), ("admin", "администратор")]
-
-audit_log = logging.getLogger("sqladmin.audit")
-audit_log.setLevel(logging.INFO)
-audit_log.addHandler(logging.StreamHandler())
-
 
 class AdminAuth(AuthenticationBackend):
     async def login(self, request: Request) -> bool:
@@ -106,28 +102,43 @@ class TrainingAdmin(ModelView, model=Training):
         Training.cancel_reason: "Причина отмены",
     }
 
-    async def _set_status(self, request: Request, old_status: str, new_status: str) -> RedirectResponse:
+    async def _set_status(
+        self, request: Request, old_status: str, new_status: str, action_name: str, require_reason: bool = False
+    ) -> RedirectResponse:
         pks = [pk for pk in request.query_params.get("pks", "").split(",") if pk]
+        admin_id = request.session.get("user_id")
         with SessionLocal() as session:
             for pk in pks:
                 training = session.get(Training, int(pk))
-                if training is not None and training.status == old_status:
-                    training.status = new_status
-                    audit_log.info(
-                        "audit action=%s identity=training pk=%s user_id=%s",
-                        new_status, pk, get_current_user_id(request),
+                if training is None or training.status != old_status:
+                    continue
+                if require_reason and not (training.cancel_reason or "").strip():
+                    Flash.error(
+                        request,
+                        f"Занятие {pk}: сначала укажите причину отмены в карточке занятия",
+                        "Не отменено",
                     )
+                    continue
+                training.status = new_status
+                session.add(
+                    AuditLog(
+                        user_id=admin_id,
+                        action=action_name,
+                        identity=self.identity,
+                        object_id=pk,
+                        changes={"status": {"from": old_status, "to": new_status}},
+                    )
+                )
             session.commit()
         return RedirectResponse(request.url_for("admin:list", identity=self.identity), status_code=302)
 
     @action(name="publish", label="Опубликовать", confirmation_message="Опубликовать выбранные занятия?")
     async def publish(self, request: Request) -> RedirectResponse:
-        return await self._set_status(request, "draft", "published")
+        return await self._set_status(request, "draft", "published", "publish")
 
     @action(name="cancel", label="Отменить", confirmation_message="Отменить выбранные занятия?")
     async def cancel(self, request: Request) -> RedirectResponse:
-        return await self._set_status(request, "published", "cancelled")
-
+        return await self._set_status(request, "published", "cancelled", "cancel", require_reason=True)
 
 class WorkoutTypeAdmin(ModelView, model=WorkoutType):
     name = "Вид тренировки"
@@ -186,14 +197,30 @@ class AuditLogAdmin(ModelView, model=AuditLog):
         AuditLog.changes: "Изменения",
     }
 
+class DBLogBackend(DBAuditBackend):
+    """Действия администратора в таблицу audit_log."""
 
+    async def get_actor(self, request: Request):
+        return request.session.get("user_id")
+
+    def build_row(self, entry: AuditEntry, actor, request: Request) -> AuditLog:
+        changes = json.loads(json.dumps(entry.changes, default=str)) if entry.changes is not None else None
+        return AuditLog(
+            created_at=entry.timestamp,
+            user_id=actor,
+            action=entry.action,
+            identity=entry.identity,
+            object_id=entry.pk,
+            changes=changes,
+        )
+    
 def setup_admin(app: FastAPI) -> Admin:
     admin = Admin(
         app,
         engine,
         title="Запись на тренировки: администрирование",
         authentication_backend=AdminAuth(secret_key=SECRET_KEY),
-        audit_backend=LoggingAuditBackend(),
+        audit_backend=DBLogBackend(SessionLocal),
     )
     for view in (TrainingAdmin, WorkoutTypeAdmin, HallAdmin, UserAdmin, BookingAdmin, AuditLogAdmin):
         admin.add_view(view)
