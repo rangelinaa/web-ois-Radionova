@@ -9,8 +9,8 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },
-      title: 'Студенческая афиша',
-      titleTemplate: '%s · WEB-ОИС',
+      title: 'Запись на тренировки',
+      titleTemplate: '%s · Запись на тренировки',
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     },
   },
@@ -21,7 +21,7 @@ export default defineNuxtConfig({
     },
   },
 
-  routeRules: {
+    routeRules: {
     '/api/**': { proxy: `${process.env.API_INTERNAL_URL ?? 'http://localhost:8000'}/api/**` },
   },
 

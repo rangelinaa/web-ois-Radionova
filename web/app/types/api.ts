@@ -1,32 +1,33 @@
-export interface Club {
+export interface WorkoutType {
   id: number
-  name: string
+  title: string
+  slug: string
+  description: string
+  level: string
 }
 
-export interface Room {
+export interface Hall {
   id: number
   name: string
-  building: string
   capacity: number
 }
 
-export interface EventItem {
+export interface Training {
   id: number
-  title: string
-  description: string
-  club_id: number
-  room_id: number
+  workout_type_id: number
+  trainer_id: number
+  hall_id: number
   starts_at: string
   ends_at: string
   capacity: number
   status: string
-  club: Club
-  room: Room
+  workout_type: WorkoutType
+  hall: Hall
   free_seats: number
 }
 
-export interface EventPage {
-  items: EventItem[]
+export interface TrainingPage {
+  items: Training[]
   total: number
   page: number
   size: number

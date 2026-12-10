@@ -13,7 +13,7 @@ useSeoMeta({ title: () => (notFound.value ? 'Страница не найден�
   <main class="container main error">
     <p class="error__code">{{ error.status }}</p>
     <h1>{{ notFound ? 'Такой страницы нет' : 'Что-то пошло не так' }}</h1>
-    <p>{{ notFound ? 'Возможно, мероприятие удалили или в адресе опечатка.' : 'Попробуйте обновить страницу через минуту.' }}</p>
-    <button class="button" @click="clearError({ redirect: '/' })">На афишу</button>
+    <p>{{ notFound ? 'Возможно, занятие удалили или в адресе опечатка.' : 'Попробуйте обновить страницу через минуту.' }}</p>
+    <button class="button" @click="clearError({ redirect: '/' })">К расписанию</button>
   </main>
 </template>

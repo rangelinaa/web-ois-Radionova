@@ -69,3 +69,8 @@ a { color: var(--accent-ink); }
   font: inherit; padding: 10px 20px; border: 0; border-radius: var(--radius);
   background: var(--ink); color: #f5f9fc; cursor: pointer;
 }
+
+.card__club a { color: inherit; text-decoration: none; }
+.card__club a:hover { text-decoration: underline; }
+.club__description { font-size: 1.125rem; max-width: 720px; margin: 0 0 24px; }
+.filters--days { margin-bottom: 8px; }

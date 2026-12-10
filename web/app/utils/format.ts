@@ -19,3 +19,17 @@ export function seatsLabel(free: number): string {
   const word = { one: 'место', few: 'места', many: 'мест', other: 'места' }[plural.select(free)] ?? 'мест'
   return `осталось ${free} ${word}`
 }
+
+const tomskDay = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE })
+
+/** Дата по Томску в виде 2026-12-10, независимо от часового пояса сервера и браузера. */
+export function tomskDate(date: Date = new Date()): string {
+  return tomskDay.format(date)
+}
+
+/** Прибавить дни к дате вида 2026-12-10 (календарная арифметика, без часовых поясов). */
+export function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
