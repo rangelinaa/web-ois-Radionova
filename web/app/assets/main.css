@@ -72,7 +72,11 @@ a { color: var(--accent-ink); }
   background: var(--ink); color: #f5f9fc; cursor: pointer;
 }
 
-/* Шапка: вход и выход */
+.card__club a { color: inherit; text-decoration: none; }
+.card__club a:hover { text-decoration: underline; }
+.club__description { font-size: 1.125rem; max-width: 720px; margin: 0 0 24px; }
+.filters--days { margin-bottom: 8px; }
+
 .header__inner { flex-wrap: wrap; }
 .header__nav { margin-left: auto; display: flex; align-items: baseline; gap: 20px; }
 .header__nav a { color: #f5f9fc; }
@@ -82,7 +86,6 @@ a { color: var(--accent-ink); }
   text-decoration: underline; cursor: pointer;
 }
 
-/* Формы */
 .form { display: flex; flex-direction: column; gap: 16px; max-width: 420px; }
 .form--wide { max-width: 720px; }
 .form__row { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -100,7 +103,6 @@ a { color: var(--accent-ink); }
 .button--ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 a.button { display: inline-block; text-decoration: none; }
 
-/* Мои записи */
 .my-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .my-item {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -109,10 +111,19 @@ a.button { display: inline-block; text-decoration: none; }
 .my-item p { margin: 4px 0 0; }
 .my-item__title { font-weight: 600; color: var(--ink); text-decoration: none; }
 
-/* Запись на мероприятие и статус */
 .register { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
 .register__status { margin: 0; color: var(--accent-ink); font-weight: 600; }
 .badge {
   display: inline-block; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px;
   background: #fdeee6; color: var(--warn); font-weight: 600;
 }
+.field__error { color: var(--warn); }
+.field input[aria-invalid="true"] { border-color: var(--warn); }
+.participants { margin-top: 32px; }
+.participants__list { padding-left: 24px; display: flex; flex-direction: column; gap: 8px; }
+.participants__list li { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+
+.live { font-size: 0.875rem; }
+.live--on { color: #7fd6a2; }
+.live--off { color: #f0b97a; }
+.viewers { margin: 16px 0 0; color: var(--muted); }

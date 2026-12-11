@@ -61,9 +61,6 @@ db-reset: db-drop migrate db-seed
 
 # FRONT
 
-web-deps:
-	cd web && npm install
-
 web-logs:
 	docker compose logs -f web
 

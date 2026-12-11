@@ -1,21 +1,23 @@
 import type { SeatsUpdate } from '~/types/api'
 
 export default defineNuxtPlugin(() => {
-    const live = useLiveSeats()
+  const live = useLiveSeats()
+  const status = useLiveStatus()
 
-    onNuxtReady(() => {
-        const source = new EventSource('/api/live/seats')
-
-        source.addEventListener('snapshot', (message) => {
-            console.log('!!!! snap', JSON.parse(message.data))
-            const items: SeatsUpdate[] = JSON.parse(message.data)
-            live.value = Object.fromEntries(items.map(item => [item.event_id, item.free_seats]))
-        })
-
-        source.addEventListener('seats', (message) => {
-            console.log('!!!! seats', JSON.parse(message.data))
-            const { event_id, free_seats }: SeatsUpdate = JSON.parse(message.data)
-            live.value[event_id] = free_seats
-        })
-    })
+  onNuxtReady(() => {
+    openLiveStream(
+      '/api/live/seats',
+      {
+        snapshot(data) {
+          const items: SeatsUpdate[] = JSON.parse(data)
+          live.value = Object.fromEntries(items.map(i => [i.training_id, { free_seats: i.free_seats, status: i.status }]))
+        },
+        seats(data) {
+          const { training_id, free_seats, status }: SeatsUpdate = JSON.parse(data)
+          live.value[training_id] = { free_seats, status }
+        },
+      },
+      s => (status.value = s),
+    )
+  })
 })

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { EventItem } from '~/types/api'
+import type { Training } from '~/types/api'
 
-const props = defineProps<{ event: EventItem, showCapacity?: boolean }>()
-const free = useFreeSeats(() => props.event)
+const props = defineProps<{ training: Training, showCapacity?: boolean }>()
+const { free } = useLiveTraining(() => props.training)
 
 const changed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -15,6 +15,6 @@ watch(free, () => {
 
 <template>
   <span class="seats" :class="{ 'seats--none': free <= 0, 'seats--changed': changed }">
-    {{ seatsLabel(free) }}<template v-if="showCapacity"> из {{ event.capacity }}</template>
+    {{ seatsLabel(free) }}<template v-if="showCapacity && free > 0"> из {{ training.capacity }}</template>
   </span>
 </template>

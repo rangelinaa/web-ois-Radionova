@@ -1,5 +1,4 @@
 {
-  // Настройки TypeScript генерирует сам Nuxt в папку .nuxt — здесь только ссылки на них.
   "files": [],
   "references": [
     { "path": "./.nuxt/tsconfig.app.json" },

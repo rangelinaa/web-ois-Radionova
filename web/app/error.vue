@@ -5,10 +5,10 @@ const props = defineProps<{ error: NuxtError }>()
 
 const TEXTS: Record<number, { title: string, hint: string }> = {
   403: { title: 'Сюда нельзя', hint: 'У вашей учётной записи нет прав на эту страницу.' },
-  404: { title: 'Такой страницы нет', hint: 'Возможно, мероприятие удалили или в адресе опечатка.' },
+  404: { title: 'Такой страницы нет', hint: 'Возможно, занятие удалили или в адресе опечатка.' },
 }
 const text = computed(() =>
-    TEXTS[props.error.status] ?? { title: 'Что-то пошло не так', hint: 'Попробуйте обновить страницу через минуту.' },
+  TEXTS[props.error.status] ?? { title: 'Что-то пошло не так', hint: 'Попробуйте обновить страницу через минуту.' },
 )
 
 useSeoMeta({ title: () => text.value.title })
@@ -20,6 +20,6 @@ useSeoMeta({ title: () => text.value.title })
     <p class="error__code">{{ error.status }}</p>
     <h1>{{ text.title }}</h1>
     <p>{{ text.hint }}</p>
-    <button class="button" @click="clearError({ redirect: '/' })">На афишу</button>
+    <button class="button" @click="clearError({ redirect: '/' })">К расписанию</button>
   </main>
 </template>

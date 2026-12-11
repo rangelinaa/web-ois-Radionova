@@ -1,12 +1,22 @@
 import type { MaybeRefOrGetter } from 'vue'
-import type { EventItem } from '~/types/api'
+import type { Training } from '~/types/api'
 
-export const useLiveSeats = () => useState<Record<number, number>>('live-seats', () => ({}))
+export interface LiveSeats {
+  free_seats: number
+  status: string
+}
 
-export function useFreeSeats(event: MaybeRefOrGetter<Pick<EventItem, 'id' | 'free_seats'>>) {
-    const live = useLiveSeats()
-    return computed(() => {
-        const { id, free_seats } = toValue(event)
-        return live.value[id] ?? free_seats
-    })
+export const useLiveSeats = () => useState<Record<number, LiveSeats>>('live-seats', () => ({}))
+
+export const useLiveStatus = () => useState<StreamStatus>('live-status', () => 'connecting')
+
+export function useLiveTraining(training: MaybeRefOrGetter<Pick<Training, 'id' | 'free_seats' | 'status'>>) {
+  const live = useLiveSeats()
+  const current = computed(() => {
+    const { id, free_seats, status } = toValue(training)
+    return live.value[id] ?? { free_seats, status }
+  })
+  const status = computed(() => current.value.status)
+  const free = computed(() => (status.value === 'published' ? current.value.free_seats : 0))
+  return { free, status, bookable: computed(() => status.value === 'published') }
 }

@@ -5,6 +5,7 @@ const route = useRoute()
 const user = useUser()
 
 const email = ref('')
+const justRegistered = route.query.registered === '1'
 const password = ref('')
 const error = ref('')
 const pending = ref(false)
@@ -38,6 +39,7 @@ useSeoMeta({ title: 'Вход', robots: 'noindex' })
 <template>
   <form class="form" @submit.prevent="submit">
     <h1>Вход</h1>
+    <p v-if="justRegistered" class="form__hint">Аккаунт создан, но войти сразу не получилось. Введите email и пароль.</p>
     <label class="field">
       <span>Email</span>
       <input v-model="email" type="email" autocomplete="username" required>
@@ -48,5 +50,6 @@ useSeoMeta({ title: 'Вход', robots: 'noindex' })
     </label>
     <p v-if="error" class="form__error" role="alert">{{ error }}</p>
     <button class="button" :disabled="pending">{{ pending ? 'Входим…' : 'Войти' }}</button>
+    <p class="form__hint">Нет аккаунта? <NuxtLink :to="{ path: '/register', query: route.query.next ? { next: String(route.query.next) } : {} }">Зарегистрироваться</NuxtLink></p>
   </form>
 </template>

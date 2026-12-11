@@ -3,12 +3,12 @@ export default defineNuxtRouteMiddleware((to) => {
   if (!user) {
     return navigateTo({ path: '/login', query: { next: to.fullPath } })
   }
-  if (user.role === 'student') {
+  if (user.role !== 'admin') {
     return abortNavigation(
       createError({
         status: 403,
         statusText: 'Forbidden',
-        message: 'Создавать мероприятия могут организаторы клубов',
+        message: 'Создавать и менять занятия может только администратор',
         fatal: true,
       }),
     )
