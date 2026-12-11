@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import type { EventItem, MyRegistration } from '~/types/api'
+import type { MyBooking, Training } from '~/types/api'
 
-const props = defineProps<{ event: EventItem }>()
+const props = defineProps<{ training: Training }>()
 const emit = defineEmits<{ changed: [] }>()
 
 const user = useUser()
 const route = useRoute()
 
-const { data: mine, status, refresh } = await useFetch<{ registrations: MyRegistration[] }>('/bff/my', {
+// статус записи зависит от человека, поэтому запрашивается в браузере, а не при сборке страницы на сервере
+const { data: mine, status, refresh } = await useFetch<{ bookings: MyBooking[] }>('/bff/my', {
   server: false,
   immediate: !!user.value,
 })
-const registered = computed(() => mine.value?.registrations.some(r => r.event_id === props.event.id) ?? false)
+const booked = computed(() => mine.value?.bookings.some(b => b.training_id === props.training.id) ?? false)
 
 const pending = ref(false)
 const message = ref('')
@@ -20,7 +21,7 @@ async function act(method: 'POST' | 'DELETE') {
   message.value = ''
   pending.value = true
   try {
-    await $fetch(`/bff/events/${props.event.id}/registration`, { method })
+    await $fetch(`/bff/trainings/${props.training.id}/booking`, { method })
     await refresh()
     emit('changed')
   }
@@ -39,12 +40,12 @@ async function act(method: 'POST' | 'DELETE') {
       Войти, чтобы записаться
     </NuxtLink>
     <button v-else-if="status !== 'success'" class="button" disabled>Проверяем запись…</button>
-    <template v-else-if="registered">
+    <template v-else-if="booked">
       <p class="register__status">Вы записаны</p>
       <button class="button button--ghost" :disabled="pending" @click="act('DELETE')">Отменить запись</button>
     </template>
-    <button v-else class="button" :disabled="pending || event.free_seats <= 0" @click="act('POST')">
-      {{ event.free_seats > 0 ? 'Записаться' : 'Мест нет' }}
+    <button v-else class="button" :disabled="pending || training.free_seats <= 0" @click="act('POST')">
+      {{ training.free_seats > 0 ? 'Записаться' : 'Мест нет' }}
     </button>
     <p v-if="message" class="form__error" role="alert">{{ message }}</p>
   </div>

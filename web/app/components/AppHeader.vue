@@ -11,16 +11,19 @@ async function logout() {
 <template>
   <header class="header">
     <div class="container header__inner">
-      <NuxtLink to="/" class="header__logo">WEB-ОИС</NuxtLink>
-      <span class="header__tagline">студенческая афиша</span>
+      <NuxtLink to="/" class="header__logo">ЗАПИСЬ</NuxtLink>
+      <span class="header__tagline">групповые тренировки</span>
       <nav class="header__nav">
         <template v-if="user">
-          <NuxtLink v-if="user.role !== 'student'" to="/events/new">Создать</NuxtLink>
+          <NuxtLink v-if="user.role === 'admin'" to="/trainings/new">Создать</NuxtLink>
           <NuxtLink to="/me">Мои записи</NuxtLink>
           <span class="header__user">{{ user.full_name }}</span>
           <button class="header__logout" @click="logout">Выйти</button>
         </template>
-        <NuxtLink v-else to="/login">Войти</NuxtLink>
+        <template v-else>
+          <NuxtLink to="/login">Войти</NuxtLink>
+          <NuxtLink to="/register">Регистрация</NuxtLink>
+        </template>
       </nav>
     </div>
   </header>
